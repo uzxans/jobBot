@@ -92,6 +92,8 @@ venv/bin/python get_token.py --code YOUR_CODE
 - `CHANNEL_ID`
 - `ADMIN_USER_IDS`
 
+На хостинге можно использовать `TELEGRAM_BOT_TOKEN` вместо `BOT_TOKEN`.
+
 Опциональные:
 
 - `HH_CLIENT_ID`

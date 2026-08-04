@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -48,12 +49,13 @@ def load_env_values(env_path: str | Path = ".env") -> dict[str, str]:
         for key, value in dotenv_values(Path(env_path)).items()
         if key and value is not None
     }
+    values.update({key: value for key, value in os.environ.items() if value is not None})
     return values
 
 
 def load_settings(env_path: str | Path = ".env") -> Settings:
     values = load_env_values(env_path)
-    bot_token = values.get("BOT_TOKEN", "").strip()
+    bot_token = (values.get("BOT_TOKEN") or values.get("TELEGRAM_BOT_TOKEN") or "").strip()
     channel_id = values.get("CHANNEL_ID", "").strip()
     if not bot_token:
         raise ValueError("BOT_TOKEN is required")
