@@ -77,6 +77,19 @@ class VacancyModelTests(unittest.TestCase):
         self.assertIn("a=1&amp;b=2", message)
         self.assertIn("Источник: Хабр Карьера", message)
 
+    def test_renderer_includes_contacts_when_available(self):
+        message = render_vacancy_html(
+            make_vacancy(
+                phone="+7 999 111-22-33",
+                email="hr@example.test",
+                contact_person="Иван & Пётр",
+            )
+        )
+
+        self.assertIn("☎️ +7 999 111-22-33", message)
+        self.assertIn("✉️ hr@example.test", message)
+        self.assertIn("Контакт: Иван &amp; Пётр", message)
+
 
 if __name__ == "__main__":
     unittest.main()

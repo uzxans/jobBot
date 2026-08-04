@@ -53,6 +53,31 @@ def _safe_datetime(value: str) -> datetime:
             return datetime.now(timezone.utc)
 
 
+def _extract_trudvsem_contacts(vacancy: dict) -> tuple[str, str, str]:
+    company = vacancy.get("company", {}) or {}
+    phone = str(vacancy.get("phone", "") or vacancy.get("contact-phone", "") or vacancy.get("contactPhone", "")).strip()
+    email = str(vacancy.get("email", "") or vacancy.get("contact-email", "") or vacancy.get("contactEmail", "")).strip()
+    person = str(
+        vacancy.get("contact-person", "")
+        or vacancy.get("contact_person", "")
+        or vacancy.get("contactPerson", "")
+    ).strip()
+
+    for contact in vacancy.get("contact_list", []) or []:
+        contact_type = str(contact.get("contact_type", "")).casefold()
+        value = str(contact.get("contact_value", "")).strip()
+        if not value:
+            continue
+        if not phone and ("тел" in contact_type or "phone" in contact_type):
+            phone = value
+        elif not email and ("поч" in contact_type or "mail" in contact_type or "email" in contact_type):
+            email = value
+
+    phone = phone or str(company.get("phone", "")).strip()
+    email = email or str(company.get("email", "")).strip()
+    return phone, email, person
+
+
 class HabrSource:
     def __init__(self, session, query: str = "react") -> None:
         self.session = session
@@ -116,6 +141,7 @@ class TrudvsemSource:
                 requirement = vacancy.get("requirement", {}) or {}
                 employment = str(vacancy.get("employment", ""))
                 remote = "удален" in employment.casefold()
+                phone, email, contact_person = _extract_trudvsem_contacts(vacancy)
                 items.append(
                     Vacancy(
                         source="trudvsem",
@@ -129,6 +155,9 @@ class TrudvsemSource:
                         description=str(requirement.get("qualification", "")).strip(),
                         url=url,
                         published_at=_safe_datetime(str(vacancy.get("creation-date", ""))),
+                        phone=phone,
+                        email=email,
+                        contact_person=contact_person,
                     )
                 )
         return items

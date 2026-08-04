@@ -40,6 +40,9 @@ class Vacancy:
     description: str
     url: str
     published_at: datetime
+    phone: str = ""
+    email: str = ""
+    contact_person: str = ""
 
     @property
     def source_key(self) -> str:
@@ -91,6 +94,12 @@ def render_vacancy_html(vacancy: Vacancy) -> str:
         lines.append(f"💰 {escape(vacancy.salary)}")
     if vacancy.experience:
         lines.append(f"⏰ {escape(vacancy.experience)}")
+    if vacancy.phone:
+        lines.append(f"☎️ {escape(vacancy.phone)}")
+    if vacancy.email:
+        lines.append(f"✉️ {escape(vacancy.email)}")
+    if vacancy.contact_person:
+        lines.append(f"Контакт: {escape(vacancy.contact_person)}")
     if vacancy.description:
         lines.append(f"📝 {escape(vacancy.description[:300])}")
     lines.append(f"Источник: {escape(SOURCE_LABELS.get(vacancy.source, vacancy.source))}")

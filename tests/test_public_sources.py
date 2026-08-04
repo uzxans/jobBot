@@ -37,7 +37,11 @@ class PublicSourceTests(unittest.TestCase):
                         "vacancy": {
                             "id": "abc",
                             "job-name": "Frontend React разработчик",
-                            "company": {"name": "ООО Пример"},
+                            "company": {
+                                "name": "ООО Пример",
+                                "phone": "+7 812 000-00-00",
+                                "email": "company@example.test",
+                            },
                             "region": {"name": "Город Москва"},
                             "salary": "от 180000",
                             "requirement": {
@@ -47,6 +51,17 @@ class PublicSourceTests(unittest.TestCase):
                             "vac_url": "https://trudvsem.ru/vacancy/abc",
                             "creation-date": "2026-08-03T10:00:00+0300",
                             "employment": "Удаленная",
+                            "contact-person": "Иван Иванов",
+                            "contact_list": [
+                                {
+                                    "contact_type": "Телефон",
+                                    "contact_value": "+7 812 123-45-67",
+                                },
+                                {
+                                    "contact_type": "Эл. почта",
+                                    "contact_value": "hr@example.test",
+                                },
+                            ],
                         }
                     }
                 ]
@@ -60,6 +75,43 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(items[0].source_key, "trudvsem:abc")
         self.assertEqual(items[0].company, "ООО Пример")
         self.assertTrue(items[0].remote)
+        self.assertEqual(items[0].phone, "+7 812 123-45-67")
+        self.assertEqual(items[0].email, "hr@example.test")
+        self.assertEqual(items[0].contact_person, "Иван Иванов")
+
+    def test_trudvsem_reads_contacts_from_company_and_camel_case_fields(self):
+        response = Mock(status_code=200)
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "results": {
+                "vacancies": [
+                    {
+                        "vacancy": {
+                            "id": "def",
+                            "job-name": "Слесарь-сантехник",
+                            "company": {
+                                "name": "ООО Дом",
+                                "phone": "+7 999 111-22-33",
+                                "email": "company@example.test",
+                            },
+                            "region": {"name": "Город Санкт-Петербург"},
+                            "requirement": {"qualification": "Ремонт"},
+                            "vac_url": "https://trudvsem.ru/vacancy/card/def",
+                            "creation-date": "2026-08-04T10:00:00+0300",
+                            "contactPerson": "Пётр Петров",
+                        }
+                    }
+                ]
+            }
+        }
+        session = Mock()
+        session.get.return_value = response
+
+        items = TrudvsemSource(session, region_codes=("7800000000000",)).fetch()
+
+        self.assertEqual(items[0].phone, "+7 999 111-22-33")
+        self.assertEqual(items[0].email, "company@example.test")
+        self.assertEqual(items[0].contact_person, "Пётр Петров")
 
     def test_trudvsem_skips_malformed_item(self):
         response = Mock(status_code=200)
